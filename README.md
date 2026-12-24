@@ -2,6 +2,11 @@
 
 ![MediaForge hero](assets/hero.svg)
 
+**Your 6 MB photo, ready for a 500 KB form — resized, converted and cleaned in your browser.**
+
+> Proof: batch PNG/JPEG/WebP conversion, target-size in KB, social presets, before/after slider; metadata is dropped on re-encode. Video trim/resize depends on browser codecs.
+> **Try it: open `index.html`, drop one photo, set 500 KB, export.**
+
 ## Problem
 
 Your photo is 6 MB and the form only accepts 500 KB. The platform wants exactly 1080×1920, your picture is 4032×3024, and it carries GPS metadata from where you took it. Your video clip needs trimming and shrinking before it will upload. The usual fix is an upload site: hand your files to a stranger's server, wait, download, repeat for every file — or install heavyweight editing software for a two-minute job.
