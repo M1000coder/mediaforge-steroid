@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediaForge — Convert, resize &amp; enhance photo and video, locally</title>
+<meta name="description" content="Free local web app to convert, resize, crop and enhance images, and trim, resize and re-encode video in your browser. No upload, no account.">
+<style>
+:root{--bg:#0b1020;--panel:#141b31;--panel2:#1a2340;--text:#eef2ff;--muted:#aab6d3;--line:#2a3760;--accent:#7c5cff;--accent2:#00d4b8;--warn:#ffb020;--bad:#ff6b7a;--ok:#2ee6a8;--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1000px 500px at 85% -10%,#2a1e6b 0,transparent 60%),radial-gradient(800px 400px at -10% 10%,#063b3a 0,transparent 55%),var(--bg);color:var(--text);line-height:1.55}
+a{color:#9fd8ff}button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;color:#000;padding:.5rem 1rem;z-index:99}
+.wrap{max-width:1180px;margin:0 auto;padding:1rem}
+header.hero{padding:2.2rem 0 1rem;text-align:center}
+.logo{width:72px;height:72px;margin:0 auto}
+h1{font-size:clamp(2rem,6vw,3.4rem);margin:.4rem 0 .2rem;letter-spacing:-.02em}
+h1 .grad{background:linear-gradient(90deg,var(--accent2),#8f7bff,#ff7ad9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--muted);max-width:720px;margin:.4rem auto 1rem;font-size:1.05rem}
+.badges{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+.badge{border:1px solid var(--line);background:rgba(255,255,255,.05);padding:.25rem .7rem;border-radius:999px;font-size:.85rem;color:var(--muted)}
+nav.tabs{display:flex;gap:.5rem;justify-content:center;margin:1.4rem 0 1rem;flex-wrap:wrap}
+nav.tabs button{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:.7rem 1.4rem;border-radius:999px;cursor:pointer;font-weight:650}
+nav.tabs button[aria-selected="true"]{background:linear-gradient(90deg,var(--accent),#5b3df0);border-color:transparent;color:#fff}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:1rem;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem;margin-bottom:1rem}
+.card h2{margin:.1rem 0 .8rem;font-size:1.25rem}.card h3{margin:1rem 0 .5rem;font-size:1rem}
+.drop{border:2px dashed #43538a;border-radius:var(--radius);padding:1.6rem 1rem;text-align:center;cursor:pointer;background:rgba(255,255,255,.03)}
+.drop.over{border-color:var(--accent2);background:rgba(0,212,184,.09)}
+.drop strong{font-size:1.05rem}.hint{color:var(--muted);font-size:.9rem}
+label{display:block;font-weight:600;margin:.7rem 0 .25rem;font-size:.92rem}
+input[type=number],input[type=text],select{width:100%;background:#0d1430;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem}
+@media(max-width:520px){.row,.row3{grid-template-columns:1fr}}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--accent),#5b3df0);color:#fff;border:0;padding:.7rem 1.2rem;border-radius:12px;cursor:pointer;font-weight:700;text-decoration:none;text-align:center}
+.btn.secondary{background:#232e52;border:1px solid var(--line);color:var(--text)}
+.btn.teal{background:linear-gradient(90deg,#009e8a,#00c2a8)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:.6rem;margin-top:.8rem}
+.thumb{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1430;cursor:pointer;padding:0;color:var(--text);text-align:left}
+.thumb[aria-pressed="true"]{border-color:var(--accent2)}
+.thumb img{width:100%;height:76px;object-fit:cover;display:block}
+.thumb span{display:block;font-size:.72rem;padding:.3rem .4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compare{position:relative;border-radius:12px;overflow:hidden;background:#070b18;min-height:180px}
+.compare img{display:block;width:100%;max-height:520px;object-fit:contain}
+.compare .after{position:absolute;inset:0;height:100%}
+.compare .lbl{position:absolute;top:.5rem;background:rgba(0,0,0,.65);padding:.1rem .55rem;border-radius:999px;font-size:.78rem;z-index:2}
+.meta{font-size:.9rem;color:var(--muted);word-break:break-word}
+.results{list-style:none;padding:0;margin:.6rem 0}.results li{display:flex;gap:.7rem;align-items:center;border:1px solid var(--line);border-radius:12px;padding:.55rem;margin-bottom:.5rem;background:rgba(255,255,255,.03);flex-wrap:wrap}
+.results img{width:56px;height:42px;object-fit:cover;border-radius:8px}
+video{width:100%;border-radius:12px;background:#000;max-height:520px}
+progress{width:100%;height:18px;accent-color:var(--accent2)}
+.note{border-left:4px solid var(--warn);background:rgba(255,176,32,.08);padding:.7rem .9rem;border-radius:0 12px 12px 0;font-size:.92rem}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+output{font-variant-numeric:tabular-nums;color:var(--accent2);font-weight:700}
+details{margin-top:.6rem}summary{cursor:pointer;font-weight:650}
+footer{color:var(--muted);text-align:center;padding:2rem 1rem;font-size:.9rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.kbd{background:#0d1430;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 .35rem;font-size:.85em}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the tool</a>
+<div class="wrap">
+<header class="hero">
+  <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="MediaForge logo"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00d4b8"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient></defs><rect x="6" y="6" width="88" height="88" rx="22" fill="url(#g)"/><path d="M28 68V34l14 20 10-14 10 14 10-20v34" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="72" cy="28" r="6" fill="#fff"/></svg>
+  <h1>Media<span class="grad">Forge</span></h1>
+  <p class="tag">Modify photo &amp; video formats and improve quality — convert, resize, crop, enhance, trim and re-encode. Everything runs <strong>locally in your browser</strong>: your files are never uploaded.</p>
+  <div class="badges"><span class="badge">No upload</span><span class="badge">No account</span><span class="badge">Works offline after load</span><span class="badge">Batch images</span><span class="badge">Metadata stripped on re-encode</span></div>
+  <nav class="tabs" role="tablist" aria-label="Media type">
+    <button role="tab" id="tab-image" aria-selected="true" aria-controls="panel-image">🖼️ Photos</button>
+    <button role="tab" id="tab-video" aria-selected="false" aria-controls="panel-video">🎬 Video</button>
+  </nav>
+</header>
+
+<main id="main">
+<!-- ================= IMAGE ================= -->
+<section id="panel-image" role="tabpanel" aria-labelledby="tab-image">
+<div class="grid">
+<div>
+  <div class="card">
+    <h2>1 · Add images</h2>
+    <div class="drop" id="imgDrop" tabindex="0" role="button" aria-label="Drop images here or press Enter to choose files">
+      <strong>Drag &amp; drop images here</strong><br><span class="hint">or tap / press <span class="kbd">Enter</span> to choose — multiple files welcome (PNG, JPEG, WebP, GIF, BMP, AVIF if your browser decodes it)</span>
+    </div>
+    <input class="sr" type="file" id="imgInput" accept="image/*" multiple>
+    <div class="thumbs" id="thumbs" aria-live="polite"></div>
+    <p class="meta" id="imgMeta">No image yet. Tip: try the built-in sample below to see every control work.</p>
+    <div class="btnrow"><button class="btn secondary" id="sampleBtn" type="button">Load a sample image</button>
+    <button class="btn secondary" id="clearImgs" type="button">Clear all</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Before / after</h2>
+    <div class="compare" id="compare">
+      <span class="lbl" style="left:.5rem">Before</span><span class="lbl" style="right:.5rem">After</span>
+      <img id="beforeImg" alt="Original image preview">
+      <img id="afterImg" class="after" alt="Processed image preview">
+    </div>
+    <label for="compareRange">Compare slider <output id="compareOut">50%</output></label>
+    <input type="range" id="compareRange" min="0" max="100" value="50">
+    <p class="meta" id="afterMeta">Process an image to see the result size here.</p>
+  </div>
+
+  <div class="card">
+    <h2>Results</h2>
+    <ul class="results" id="imgResults"></ul>
+    <p class="hint">Downloads are individual files (one click each, or “Download all” sends them one by one). No archive is created, so nothing is hidden inside a bundle.</p>
+  </div>
+</div>
+
+<div>
+  <div class="card">
+    <h2>2 · Format &amp; size</h2>
+    <label for="outFormat">Output format</label>
+    <select id="outFormat">
+      <option value="image/jpeg">JPEG — smallest photos, no transparency</option>
+      <option value="image/png">PNG — lossless, transparency</option>
+      <option value="image/webp" selected>WebP — modern, usually smallest</option>
+      <option value="image/avif" id="avifOpt">AVIF — checking browser support…</option>
+    </select>
+    <p class="hint" id="avifNote"></p>
+    <label for="quality">Quality <output id="qualityOut">85</output></label>
+    <input type="range" id="quality" min="10" max="100" value="85">
+    <label for="targetKB">Or target file size (KB, 0 = off) — quality is lowered step by step, then dimensions if needed</label>
+    <input type="number" id="targetKB" min="0" max="20000" value="0">
+    <label for="resizeMode">Resize</label>
+    <select id="resizeMode">
+      <option value="original">Keep original size</option>
+      <option value="percent">By percent</option>
+      <option value="px">By pixels (width / height)</option>
+      <option value="preset">Social format preset (cover-crop to exact size)</option>
+    </select>
+    <div id="percentBox" hidden><label for="percent">Scale %</label><input type="number" id="percent" min="1" max="400" value="50"></div>
+    <div id="pxBox" hidden><div class="row">
+      <div><label for="outW">Width (px)</label><input type="number" id="outW" min="1" max="12000" placeholder="e.g. 1200"></div>
+      <div><label for="outH">Height (px, blank = auto)</label><input type="number" id="outH" min="1" max="12000" placeholder="auto"></div>
+    </div><label><input type="checkbox" id="lockAspect" checked> Keep aspect ratio</label></div>
+    <div id="presetBox" hidden><label for="preset">Preset</label><select id="preset"></select>
+    <p class="hint">Preset mode centre-crops to the preset’s shape, then resizes to its exact pixels — ready to post.</p></div>
+    <label for="cropAspect">Crop to aspect ratio (centre crop)</label>
+    <select id="cropAspect">
+      <option value="">No crop</option><option value="1:1">1:1 square</option><option value="4:5">4:5 portrait</option>
+      <option value="3:4">3:4</option><option value="3:2">3:2 photo</option><option value="4:3">4:3</option>
+      <option value="16:9">16:9 wide</option><option value="9:16">9:16 story / reel</option><option value="21:9">21:9 cinematic</option>
+    </select>
+    <div class="row">
+      <div><label for="rotate">Rotate</label><select id="rotate"><option value="0">0°</option><option value="90">90° →</option><option value="180">180°</option><option value="270">270° ←</option></select></div>
+      <div><label>Flip</label><div class="btnrow" style="margin-top:.2rem">
+        <button class="btn secondary" id="flipH" type="button" aria-pressed="false">↔ Horizontal</button>
+        <button class="btn secondary" id="flipV" type="button" aria-pressed="false">↕ Vertical</button></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3 · Enhance</h2>
+    <p class="hint">Honest enhancement: brightness / contrast / saturation filters, a real sharpening convolution, and a light denoise (blur-blend). This is <strong>not</strong> AI upscaling — it cannot invent detail that was never captured.</p>
+    <label for="brightness">Brightness <output id="brightnessOut">100</output></label><input type="range" id="brightness" min="40" max="160" value="100">
+    <label for="contrast">Contrast <output id="contrastOut">100</output></label><input type="range" id="contrast" min="40" max="180" value="100">
+    <label for="saturation">Saturation <output id="saturationOut">100</output></label><input type="range" id="saturation" min="0" max="220" value="100">
+    <label for="sharpness">Sharpness (convolution) <output id="sharpnessOut">0</output></label><input type="range" id="sharpness" min="0" max="100" value="0">
+    <label for="denoise">Denoise-lite <output id="denoiseOut">0</output></label><input type="range" id="denoise" min="0" max="100" value="0">
+    <div class="btnrow">
+      <button class="btn teal" id="autoEnhance" type="button">✨ Auto-enhance preset</button>
+      <button class="btn secondary" id="resetEnhance" type="button">Reset sliders</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4 · Export</h2>
+    <div class="btnrow">
+      <button class="btn" id="processOne" type="button">Process selected</button>
+      <button class="btn teal" id="processAll" type="button">Process all (batch)</button>
+      <button class="btn secondary" id="downloadAll" type="button">Download all results</button>
+    </div>
+    <p class="note">Privacy bonus: re-encoding through a canvas <strong>strips EXIF/metadata</strong> (GPS location, camera model, timestamps) from the output. The original file on your device is untouched.</p>
+    <details><summary>Settings: save, export, import</summary>
+      <p class="hint">Settings auto-save in this browser (localStorage). Export them as JSON to reuse on another device, or import a file someone shared.</p>
+      <div class="btnrow"><button class="btn secondary" id="exportSettings" type="button">Export settings JSON</button>
+      <button class="btn secondary" id="importSettingsBtn" type="button">Import settings JSON</button></div>
+      <input class="sr" type="file" id="importSettings" accept="application/json,.json">
+    </details>
+  </div>
+</div>
+</div>
+</section>
+
+<!-- ================= VIDEO ================= -->
+<section id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden>
+<div class="grid">
+<div>
+  <div class="card">
+    <h2>1 · Add a video</h2>
+    <div class="drop" id="vidDrop" tabindex="0" role="button" aria-label="Drop a video here or press Enter to choose a file">
+      <strong>Drag &amp; drop a video here</strong><br><span class="hint">or tap / press <span class="kbd">Enter</span> — MP4, WebM, MOV… whatever your browser can play</span>
+    </div>
+    <input class="sr" type="file" id="vidInput" accept="video/*">
+    <p class="meta" id="vidMeta">No video yet.</p>
+    <video id="vid" controls playsinline preload="metadata" aria-label="Video preview"></video>
+    <p class="meta">Current time: <output id="vidTime">0.0s</output></p>
+  </div>
+  <div class="card">
+    <h2>Poster frame (thumbnail)</h2>
+    <p class="hint">Pause the video on the frame you like, then extract it as an image.</p>
+    <div class="row">
+      <div><label for="posterFormat">Poster format</label><select id="posterFormat">
+        <option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+      <div><label for="posterW">Poster width (px, 0 = native)</label><input type="number" id="posterW" min="0" max="7680" value="1280"></div>
+    </div>
+    <div class="btnrow"><button class="btn" id="posterBtn" type="button">Extract current frame</button></div>
+    <ul class="results" id="posterResults"></ul>
+  </div>
+</div>
+<div>
+  <div class="card">
+    <h2>2 · Trim, resize &amp; re-encode</h2>
+    <div class="row">
+      <div><label for="trimStart">Trim start (seconds or m:ss)</label><input type="text" id="trimStart" value="0"></div>
+      <div><label for="trimEnd">Trim end (blank = end)</label><input type="text" id="trimEnd" placeholder="end"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn secondary" id="setStart" type="button">Set start = current time</button>
+      <button class="btn secondary" id="setEnd" type="button">Set end = current time</button>
+      <button class="btn secondary" id="previewTrim" type="button">▶ Preview trim</button>
+    </div>
+    <div class="row">
+      <div><label for="vidW">Output width (px, 0 = native)</label><input type="number" id="vidW" min="0" max="7680" value="0"></div>
+      <div><label for="vidFormat">Output container</label><select id="vidFormat">
+        <option value="auto">Auto (best supported)</option><option value="webm">WebM</option><option value="mp4">MP4</option></select></div>
+    </div>
+    <p class="hint" id="codecNote"></p>
+    <label for="vidBitrate">Video bitrate <output id="vidBitrateOut">5 Mbps</output></label>
+    <input type="range" id="vidBitrate" min="300" max="20000" step="100" value="5000">
+    <label for="vidFps">Frame rate (fps)</label>
+    <select id="vidFps"><option>12</option><option>24</option><option selected>30</option><option>60</option></select>
+    <label for="vidEnhance">Enhance while re-encoding</label>
+    <select id="vidEnhance"><option value="none">None</option><option value="auto">Auto-enhance filter (brightness/contrast/saturation)</option><option value="vivid">Vivid</option><option value="mono">Black &amp; white</option></select>
+    <div class="btnrow">
+      <button class="btn teal" id="convertVid" type="button">Convert / re-encode</button>
+      <button class="btn secondary" id="cancelVid" type="button" disabled>Cancel</button>
+    </div>
+    <label for="vidProgress">Progress</label>
+    <progress id="vidProgress" max="100" value="0"></progress>
+    <p class="meta" id="vidStatus" aria-live="polite"></p>
+    <ul class="results" id="vidResults"></ul>
+    <div class="note"><strong>Honest limits:</strong> conversion captures the video as it plays, so it takes <em>real time</em> (a 1-minute clip ≈ 1 minute) and this tab must stay visible. Codec support varies by browser — WebM works almost everywhere, MP4 recording depends on your browser (detected above). Audio is carried over when the browser exposes it. This is filter-based enhancement, not AI upscaling.</div>
+  </div>
+</div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="how">
+  <h2 id="how">How it works</h2>
+  <div class="row3">
+    <p><strong>🔒 Local only.</strong><br>Files are read with the File API and processed on a canvas / MediaRecorder. Nothing leaves your device; there is no server in this page at all.</p>
+    <p><strong>🧹 Metadata stripped.</strong><br>Every image output is freshly re-encoded, so EXIF GPS/camera data from the original does not travel with it.</p>
+    <p><strong>🎯 Right-sized.</strong><br>Social presets, percent/pixel resize and a target-KB mode get files under upload limits without guesswork.</p>
+  </div>
+</section>
+</main>
+<footer>MediaForge — a single-file local tool. Open <code>index.html</code> in any modern browser; no install, no account.</footer>
+</div>
+
+<script id="mf-core">
+/* MediaForge pure logic — no DOM. Exposed as window.__MF__ in the browser
+   and module.exports under Node so tests can extract and run it. */
+(function (global) {
+  'use strict';
+  var SOCIAL_PRESETS = [
+    { id: 'ig-post', label: 'Instagram post — 1080×1080', w: 1080, h: 1080 },
+    { id: 'ig-portrait', label: 'Instagram portrait — 1080×1350', w: 1080, h: 1350 },
+    { id: 'story', label: 'Story / Reel / TikTok — 1080×1920', w: 1080, h: 1920 },
+    { id: 'yt-thumb', label: 'YouTube thumbnail — 1280×720', w: 1280, h: 720 },
+    { id: 'x-post', label: 'X / Twitter post — 1600×900', w: 1600, h: 900 },
+    { id: 'fb-cover', label: 'Facebook cover — 1640×924', w: 1640, h: 924 },
+    { id: 'linkedin', label: 'LinkedIn post — 1200×627', w: 1200, h: 627 },
+    { id: 'pinterest', label: 'Pinterest pin — 1000×1500', w: 1000, h: 1500 },
+    { id: 'og', label: 'Open Graph / link preview — 1200×630', w: 1200, h: 630 },
+    { id: 'hd', label: 'Full HD — 1920×1080', w: 1920, h: 1080 }
+  ];
+  function clamp(v, min, max) { v = Number(v); if (!isFinite(v)) v = min; return Math.min(max, Math.max(min, v)); }
+  function formatBytes(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1024 * 1024 * 1024) return (n / 1048576).toFixed(2) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+  function presetById(id) { for (var i = 0; i < SOCIAL_PRESETS.length; i++) if (SOCIAL_PRESETS[i].id === id) return SOCIAL_PRESETS[i]; return null; }
+  function computeResize(srcW, srcH, opts) {
+    opts = opts || {}; srcW = Math.max(1, Math.round(srcW)); srcH = Math.max(1, Math.round(srcH));
+    var mode = opts.mode || 'original';
+    if (mode === 'percent') {
+      var p = clamp(opts.percent || 100, 1, 400) / 100;
+      return { w: Math.max(1, Math.round(srcW * p)), h: Math.max(1, Math.round(srcH * p)) };
+    }
+    if (mode === 'preset') { var pr = presetById(opts.presetId); if (pr) return { w: pr.w, h: pr.h }; return { w: srcW, h: srcH }; }
+    if (mode === 'px') {
+      var w = opts.width ? Math.max(1, Math.round(opts.width)) : null;
+      var h = opts.height ? Math.max(1, Math.round(opts.height)) : null;
+      if (w && h && !opts.lockAspect) return { w: w, h: h };
+      if (w) return { w: w, h: Math.max(1, Math.round(w * srcH / srcW)) };
+      if (h) return { w: Math.max(1, Math.round(h * srcW / srcH)), h: h };
+      return { w: srcW, h: srcH };
+    }
+    return { w: srcW, h: srcH };
+  }
+  function cropRect(srcW, srcH, aspectW, aspectH) {
+    if (!aspectW || !aspectH) return { x: 0, y: 0, w: srcW, h: srcH };
+    var target = aspectW / aspectH, src = srcW / srcH, w, h;
+    if (src > target) { h = srcH; w = Math.round(srcH * target); } else { w = srcW; h = Math.round(srcW / target); }
+    return { x: Math.round((srcW - w) / 2), y: Math.round((srcH - h) / 2), w: w, h: h };
+  }
+  function parseAspect(str) {
+    if (!str) return null; var m = String(str).split(':');
+    if (m.length !== 2) return null;
+    var a = parseFloat(m[0]), b = parseFloat(m[1]);
+    return (a > 0 && b > 0) ? { w: a, h: b } : null;
+  }
+  function rotatedSize(w, h, deg) {
+    var d = ((Math.round(deg || 0) % 360) + 360) % 360;
+    return (d === 90 || d === 270) ? { w: h, h: w } : { w: w, h: h };
+  }
+  function filterString(s) {
+    s = s || {};
+    var b = clamp(s.brightness == null ? 100 : s.brightness, 0, 300) / 100;
+    var c = clamp(s.contrast == null ? 100 : s.contrast, 0, 300) / 100;
+    var sat = clamp(s.saturation == null ? 100 : s.saturation, 0, 400) / 100;
+    return 'brightness(' + b.toFixed(2) + ') contrast(' + c.toFixed(2) + ') saturate(' + sat.toFixed(2) + ')';
+  }
+  function videoFilter(name) {
+    if (name === 'auto') return filterString({ brightness: 106, contrast: 112, saturation: 118 });
+    if (name === 'vivid') return filterString({ brightness: 104, contrast: 118, saturation: 145 });
+    if (name === 'mono') return 'grayscale(1) contrast(1.08)';
+    return 'none';
+  }
+  function autoEnhancePreset() { return { brightness: 106, contrast: 114, saturation: 120, sharpness: 35, denoise: 12 }; }
+  function sharpenKernel(amount) { // amount 0..1
+    var a = clamp(amount, 0, 1);
+    return [0, -a, 0, -a, 1 + 4 * a, -a, 0, -a, 0];
+  }
+  /* Apply a 3x3 kernel to RGBA data in place-ish (returns new Uint8ClampedArray). Edge pixels are copied. */
+  function convolve(data, w, h, kernel) {
+    var src = new Uint8ClampedArray(data), out = new Uint8ClampedArray(data);
+    for (var y = 1; y < h - 1; y++) for (var x = 1; x < w - 1; x++) {
+      for (var ch = 0; ch < 3; ch++) {
+        var sum = 0, k = 0;
+        for (var ky = -1; ky <= 1; ky++) for (var kx = -1; kx <= 1; kx++) {
+          sum += src[((y + ky) * w + (x + kx)) * 4 + ch] * kernel[k++];
+        }
+        out[(y * w + x) * 4 + ch] = sum;
+      }
+    }
+    return out;
+  }
+  function sharpenPixels(data, w, h, amount01) {
+    if (!amount01 || w < 3 || h < 3) return new Uint8ClampedArray(data);
+    return convolve(data, w, h, sharpenKernel(amount01));
+  }
+  /* Denoise-lite: blend each pixel toward its 3x3 neighbourhood average. strength 0..1 */
+  function denoisePixels(data, w, h, strength) {
+    var s = clamp(strength, 0, 1), src = new Uint8ClampedArray(data), out = new Uint8ClampedArray(data);
+    if (!s || w < 3 || h < 3) return out;
+    for (var y = 1; y < h - 1; y++) for (var x = 1; x < w - 1; x++) {
+      for (var ch = 0; ch < 3; ch++) {
+        var sum = 0;
+        for (var ky = -1; ky <= 1; ky++) for (var kx = -1; kx <= 1; kx++) sum += src[((y + ky) * w + (x + kx)) * 4 + ch];
+        var avg = sum / 9, i = (y * w + x) * 4 + ch;
+        out[i] = src[i] * (1 - s) + avg * s;
+      }
+    }
+    return out;
+  }
+  /* Next quality to try when aiming at a target size; returns null when close enough / floor hit. */
+  function nextQuality(currentQ, currentBytes, targetBytes) {
+    if (!targetBytes || currentBytes <= targetBytes) return null;
+    if (currentQ <= 15) return null; // quality floor: caller shrinks dimensions instead
+    var ratio = targetBytes / currentBytes;
+    var q = Math.floor(currentQ * Math.sqrt(ratio));
+    q = Math.min(currentQ - 3, Math.max(10, q));
+    return q >= currentQ ? Math.max(10, currentQ - 5) : q;
+  }
+  function parseTime(str) {
+    if (str == null || String(str).trim() === '') return null;
+    str = String(str).trim();
+    if (/^\d+(\.\d+)?$/.test(str)) return parseFloat(str);
+    var parts = str.split(':'); if (parts.length > 3) return null;
+    var total = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var v = parseFloat(parts[i]); if (!isFinite(v) || v < 0) return null;
+      total = total * 60 + v;
+    }
+    return total;
+  }
+  function formatTime(sec) {
+    sec = Math.max(0, Number(sec) || 0);
+    var m = Math.floor(sec / 60), s = sec - m * 60;
+    return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1);
+  }
+  function validateTrim(start, end, duration) {
+    start = clamp(start || 0, 0, duration || 0);
+    end = (end == null || !isFinite(end)) ? duration : clamp(end, 0, duration || 0);
+    if (end <= start) return { ok: false, error: 'Trim end must be after trim start.', start: start, end: end };
+    return { ok: true, start: start, end: end, length: end - start };
+  }
+  function progressPercent(current, start, end) {
+    if (end <= start) return 100;
+    return Math.round(clamp((current - start) / (end - start) * 100, 0, 100));
+  }
+  var MIME_CANDIDATES = {
+    webm: ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'],
+    mp4: ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4']
+  };
+  function chooseVideoMime(pref, isSupported) {
+    var order = pref === 'mp4' ? ['mp4', 'webm'] : pref === 'webm' ? ['webm', 'mp4'] : ['mp4', 'webm'];
+    for (var i = 0; i < order.length; i++) {
+      var list = MIME_CANDIDATES[order[i]];
+      for (var j = 0; j < list.length; j++) if (isSupported(list[j])) return list[j];
+    }
+    return '';
+  }
+  function extForMime(mime) {
+    mime = String(mime || '').split(';')[0].trim().toLowerCase();
+    return { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif', 'video/webm': 'webm', 'video/mp4': 'mp4' }[mime] || 'bin';
+  }
+  function sanitizeFilename(name) {
+    return String(name || 'media').replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 80) || 'media';
+  }
+  function outputFilename(name, suffix, mime) {
+    return sanitizeFilename(name) + (suffix ? '-' + suffix : '') + '.' + extForMime(mime);
+  }
+  function isImageFile(file) { return !!file && (/^image\//.test(file.type || '') || /\.(png|jpe?g|webp|gif|bmp|avif|svg)$/i.test(file.name || '')); }
+  function isVideoFile(file) { return !!file && (/^video\//.test(file.type || '') || /\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name || '')); }
+  function suggestedBitrateKbps(w, h, fps) {
+    var px = (w || 1280) * (h || 720), f = fps || 30;
+    return Math.round(clamp(px * f * 0.08 / 1000, 400, 20000));
+  }
+  function savingsPercent(before, after) {
+    if (!before) return 0;
+    return Math.round((1 - after / before) * 100);
+  }
+  var api = {
+    SOCIAL_PRESETS: SOCIAL_PRESETS, MIME_CANDIDATES: MIME_CANDIDATES,
+    clamp: clamp, formatBytes: formatBytes, presetById: presetById,
+    computeResize: computeResize, cropRect: cropRect, parseAspect: parseAspect,
+    rotatedSize: rotatedSize, filterString: filterString, videoFilter: videoFilter,
+    autoEnhancePreset: autoEnhancePreset, sharpenKernel: sharpenKernel,
+    convolve: convolve, sharpenPixels: sharpenPixels, denoisePixels: denoisePixels,
+    nextQuality: nextQuality, parseTime: parseTime, formatTime: formatTime,
+    validateTrim: validateTrim, progressPercent: progressPercent,
+    chooseVideoMime: chooseVideoMime, extForMime: extForMime,
+    sanitizeFilename: sanitizeFilename, outputFilename: outputFilename,
+    isImageFile: isImageFile, isVideoFile: isVideoFile,
+    suggestedBitrateKbps: suggestedBitrateKbps, savingsPercent: savingsPercent
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.__MF__ = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function(){
+'use strict';
+var MF = window.__MF__;
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+
+/* ---------- tabs ---------- */
+function selectTab(which){
+  var img = which==='image';
+  $('tab-image').setAttribute('aria-selected', img); $('tab-video').setAttribute('aria-selected', !img);
+  $('panel-image').hidden = !img; $('panel-video').hidden = img;
+}
+$('tab-image').addEventListener('click',function(){selectTab('image');});
+$('tab-video').addEventListener('click',function(){selectTab('video');});
+
+/* ---------- settings persistence ---------- */
+var SETTING_IDS=['outFormat','quality','targetKB','resizeMode','percent','outW','outH','lockAspect','preset','cropAspect','rotate','brightness','contrast','saturation','sharpness','denoise','posterFormat','posterW','vidW','vidFormat','vidBitrate','vidFps','vidEnhance'];
+var flipH=false, flipV=false;
+function collectSettings(){
+  var s={flipH:flipH,flipV:flipV};
+  SETTING_IDS.forEach(function(id){ var el=$(id); s[id]= el.type==='checkbox'? el.checked : el.value; });
+  return s;
+}
+function applySettings(s){
+  if(!s) return;
+  SETTING_IDS.forEach(function(id){ if(s[id]==null) return; var el=$(id);
+    if(el.type==='checkbox') el.checked=!!s[id]; else el.value=s[id]; });
+  flipH=!!s.flipH; flipV=!!s.flipV;
+  $('flipH').setAttribute('aria-pressed',flipH); $('flipV').setAttribute('aria-pressed',flipV);
+  syncUI();
+}
+function saveSettings(){ try{ localStorage.setItem('mediaforge-settings', JSON.stringify(collectSettings())); }catch(e){} }
+function loadSettings(){ try{ return JSON.parse(localStorage.getItem('mediaforge-settings')||'null'); }catch(e){ return null; } }
+
+/* ---------- presets + AVIF detection ---------- */
+MF.SOCIAL_PRESETS.forEach(function(p){
+  var o=document.createElement('option'); o.value=p.id; o.textContent=p.label; $('preset').appendChild(o);
+});
+(function detectAvif(){
+  var ok=false;
+  try{ var c=document.createElement('canvas'); c.width=c.height=2;
+    ok = c.toDataURL('image/avif').indexOf('data:image/avif')===0; }catch(e){}
+  var opt=$('avifOpt');
+  if(ok){ opt.textContent='AVIF — supported by this browser'; $('avifNote').textContent='AVIF encoding detected in this browser: it is available above.'; }
+  else{ opt.disabled=true; opt.textContent='AVIF — not supported by this browser';
+    $('avifNote').textContent='AVIF encoding was not detected in this browser, so that option is disabled rather than silently producing another format. WebP is the best modern alternative here.'; }
+})();
+
+/* ---------- image state ---------- */
+var images=[], selectedId=null, results=[], seq=0;
+function selected(){ return images.filter(function(i){return i.id===selectedId;})[0]||null; }
+
+function addImageFiles(files){
+  Array.prototype.slice.call(files).filter(MF.isImageFile).forEach(function(file){
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      var item={id:++seq,file:file,name:file.name,url:url,img:img,w:img.naturalWidth,h:img.naturalHeight,size:file.size,type:file.type};
+      images.push(item); if(!selectedId) selectedId=item.id;
+      renderThumbs(); showSelected();
+    };
+    img.onerror=function(){ $('imgMeta').textContent='Could not decode “'+file.name+'” in this browser (format may be unsupported, e.g. HEIC in some browsers). Convert it to JPEG first.'; };
+    img.src=url;
+  });
+}
+function renderThumbs(){
+  var box=$('thumbs'); box.innerHTML='';
+  images.forEach(function(it){
+    var b=document.createElement('button'); b.className='thumb'; b.type='button';
+    b.setAttribute('aria-pressed', it.id===selectedId);
+    b.innerHTML='<img alt="" src="'+it.url+'"><span>'+esc(it.name)+'<br>'+it.w+'×'+it.h+' · '+MF.formatBytes(it.size)+'</span>';
+    b.addEventListener('click',function(){ selectedId=it.id; renderThumbs(); showSelected(); });
+    box.appendChild(b);
+  });
+}
+function showSelected(){
+  var it=selected(); if(!it) return;
+  $('beforeImg').src=it.url;
+  if(!$('afterImg').src) $('afterImg').src=it.url;
+  $('imgMeta').textContent=it.name+' — '+it.w+'×'+it.h+' px · '+MF.formatBytes(it.size)+' · '+(it.type||'image')+' · '+images.length+' image(s) loaded';
+  updateCompare();
+}
+function updateCompare(){
+  var v=Number($('compareRange').value);
+  $('compareOut').textContent=v+'%';
+  $('afterImg').style.clipPath='inset(0 0 0 '+v+'%)';
+}
+$('compareRange').addEventListener('input',updateCompare);
+
+function wireDrop(dropId,inputId,handler){
+  var drop=$(dropId), input=$(inputId);
+  drop.addEventListener('click',function(){input.click();});
+  drop.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click();} });
+  ['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});});
+  ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});});
+  drop.addEventListener('drop',function(e){ handler(e.dataTransfer.files); });
+  input.addEventListener('change',function(){ handler(input.files); input.value=''; });
+}
+wireDrop('imgDrop','imgInput',addImageFiles);
+document.addEventListener('paste',function(e){
+  var files=e.clipboardData&&e.clipboardData.files;
+  if(files&&files.length){ addImageFiles(files); }
+});
+$('clearImgs').addEventListener('click',function(){
+  images.forEach(function(i){URL.revokeObjectURL(i.url);}); images=[]; selectedId=null;
+  $('thumbs').innerHTML=''; $('beforeImg').removeAttribute('src'); $('afterImg').removeAttribute('src');
+  $('imgMeta').textContent='Cleared.';
+});
+$('sampleBtn').addEventListener('click',function(){
+  var c=document.createElement('canvas'); c.width=1200; c.height=800; var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,1200,800); g.addColorStop(0,'#1b2a6b'); g.addColorStop(.6,'#7c5cff'); g.addColorStop(1,'#00d4b8');
+  x.fillStyle=g; x.fillRect(0,0,1200,800);
+  x.fillStyle='rgba(255,255,255,.9)'; x.beginPath(); x.arc(920,190,90,0,7); x.fill();
+  x.fillStyle='#0b1020'; x.beginPath(); x.moveTo(0,800); x.lineTo(380,420); x.lineTo(700,800); x.closePath(); x.fill();
+  x.beginPath(); x.moveTo(420,800); x.lineTo(820,360); x.lineTo(1200,800); x.closePath(); x.fill();
+  x.fillStyle='#fff'; x.font='bold 64px system-ui'; x.fillText('MediaForge sample',60,120);
+  x.font='32px system-ui'; x.fillText('Try auto-enhance, a social preset, WebP…',60,175);
+  c.toBlob(function(blob){ addImageFiles([new File([blob],'mediaforge-sample.png',{type:'image/png'})]); },'image/png');
+});
+
+/* ---------- image processing engine ---------- */
+function currentSettings(){
+  return {
+    format:$('outFormat').value, quality:Number($('quality').value),
+    targetKB:Number($('targetKB').value)||0,
+    resizeMode:$('resizeMode').value, percent:Number($('percent').value)||100,
+    width:Number($('outW').value)||null, height:Number($('outH').value)||null,
+    lockAspect:$('lockAspect').checked, presetId:$('preset').value,
+    cropAspect:$('cropAspect').value, rotate:Number($('rotate').value),
+    flipH:flipH, flipV:flipV,
+    brightness:Number($('brightness').value), contrast:Number($('contrast').value),
+    saturation:Number($('saturation').value), sharpness:Number($('sharpness').value),
+    denoise:Number($('denoise').value)
+  };
+}
+function renderToCanvas(item,s,scaleOverride){
+  // 1) crop (preset mode cover-crops to preset shape)
+  var aspect = s.resizeMode==='preset'
+    ? (function(){var p=MF.presetById(s.presetId); return p?{w:p.w,h:p.h}:null;})()
+    : MF.parseAspect(s.cropAspect);
+  var rect = aspect ? MF.cropRect(item.w,item.h,aspect.w,aspect.h) : {x:0,y:0,w:item.w,h:item.h};
+  // 2) rotate / flip dimensions
+  var rot = MF.rotatedSize(rect.w,rect.h,s.rotate);
+  // 3) resize target
+  var target = MF.computeResize(rot.w,rot.h,{mode:s.resizeMode,percent:s.percent,width:s.width,height:s.height,lockAspect:s.lockAspect,presetId:s.presetId});
+  if(scaleOverride){ target={w:Math.max(1,Math.round(target.w*scaleOverride)),h:Math.max(1,Math.round(target.h*scaleOverride))}; }
+  var canvas=document.createElement('canvas'); canvas.width=target.w; canvas.height=target.h;
+  var ctx=canvas.getContext('2d');
+  if(s.format==='image/jpeg'){ ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,target.w,target.h); }
+  ctx.save();
+  ctx.filter = MF.filterString(s);
+  ctx.translate(target.w/2,target.h/2);
+  ctx.rotate(s.rotate*Math.PI/180);
+  ctx.scale((s.flipH?-1:1)*target.w/rot.w,(s.flipV?-1:1)*target.h/rot.h);
+  ctx.drawImage(item.img,rect.x,rect.y,rect.w,rect.h,-rect.w/2,-rect.h/2,rect.w,rect.h);
+  ctx.restore();
+  // 4) pixel enhancement: denoise first, then sharpen convolution
+  if(s.denoise>0||s.sharpness>0){
+    try{
+      var id=ctx.getImageData(0,0,target.w,target.h);
+      var data=id.data;
+      if(s.denoise>0) data=MF.denoisePixels(data,target.w,target.h,s.denoise/100*0.85);
+      if(s.sharpness>0) data=MF.sharpenPixels(data,target.w,target.h,s.sharpness/100*0.9);
+      id.data.set(data); ctx.putImageData(id,0,0);
+    }catch(e){ /* tainted/huge canvas: filters above still applied */ }
+  }
+  return canvas;
+}
+function canvasBlob(canvas,mime,q){
+  return new Promise(function(res){ canvas.toBlob(function(b){res(b);},mime,q); });
+}
+function processImage(item){
+  var s=currentSettings();
+  var canvas=renderToCanvas(item,s);
+  var q=s.quality/100;
+  return canvasBlob(canvas,s.format,q).then(function(blob){
+    if(!blob) throw new Error('This browser could not encode '+s.format+'. Try WebP or JPEG.');
+    var target=s.targetKB*1024, tries=0, scale=1;
+    function step(blob){
+      if(!target||blob.size<=target||tries>=10) return blob;
+      tries++;
+      var nq=MF.nextQuality(Math.round(q*100),blob.size,target);
+      if(nq!=null && s.format!=='image/png'){ q=nq/100; }
+      else { scale*=0.85; canvas=renderToCanvas(item,s,scale); }
+      return canvasBlob(canvas,s.format,q).then(step);
+    }
+    return Promise.resolve(step(blob)).then(function(finalBlob){
+      return {item:item,blob:finalBlob,url:URL.createObjectURL(finalBlob),
+        w:canvas.width,h:canvas.height,format:s.format,
+        name:MF.outputFilename(item.name,'forge',s.format)};
+    });
+  });
+}
+function addResult(r){
+  results.push(r);
+  var li=document.createElement('li');
+  var save=MF.savingsPercent(r.item.size,r.blob.size);
+  li.innerHTML='<img alt="" src="'+r.url+'"><span><strong>'+esc(r.name)+'</strong><br>'+
+    r.w+'×'+r.h+' · '+MF.formatBytes(r.blob.size)+' ('+(save>=0?save+'% smaller':Math.abs(save)+'% larger')+' than original)</span>';
+  var a=document.createElement('a'); a.className='btn'; a.href=r.url; a.download=r.name; a.textContent='Download';
+  li.appendChild(a); $('imgResults').appendChild(li);
+  if(selected()&&r.item.id===selectedId){
+    $('afterImg').src=r.url; updateCompare();
+    $('afterMeta').textContent='After: '+r.w+'×'+r.h+' · '+MF.formatBytes(r.blob.size)+' · metadata stripped by re-encoding.';
+  }
+}
+$('processOne').addEventListener('click',function(){
+  var it=selected(); if(!it){ $('afterMeta').textContent='Add an image first (or load the sample).'; return; }
+  $('afterMeta').textContent='Processing…';
+  processImage(it).then(addResult).catch(function(e){ $('afterMeta').textContent=e.message; });
+});
+$('processAll').addEventListener('click',function(){
+  if(!images.length){ $('afterMeta').textContent='Add images first.'; return; }
+  var chain=Promise.resolve(), done=0;
+  images.forEach(function(it){ chain=chain.then(function(){
+    return processImage(it).then(function(r){ addResult(r); done++;
+      $('afterMeta').textContent='Batch: '+done+' / '+images.length+' processed.'; });
+  }); });
+  chain.catch(function(e){ $('afterMeta').textContent=e.message; });
+});
+$('downloadAll').addEventListener('click',function(){
+  if(!results.length){ $('afterMeta').textContent='Process something first, then download.'; return; }
+  results.forEach(function(r,i){ setTimeout(function(){
+    var a=document.createElement('a'); a.href=r.url; a.download=r.name; document.body.appendChild(a); a.click(); a.remove();
+  }, i*450); });
+  $('afterMeta').textContent='Downloading '+results.length+' file(s) one by one — allow multiple downloads if your browser asks.';
+});
+
+/* ---------- enhance controls ---------- */
+function syncUI(){
+  ['quality','brightness','contrast','saturation','sharpness','denoise'].forEach(function(id){
+    $(id+'Out').textContent=$(id).value; });
+  $('percentBox').hidden=$('resizeMode').value!=='percent';
+  $('pxBox').hidden=$('resizeMode').value!=='px';
+  $('presetBox').hidden=$('resizeMode').value!=='preset';
+  $('vidBitrateOut').textContent=(Number($('vidBitrate').value)/1000).toFixed(1).replace(/\.0$/,'')+' Mbps';
+}
+SETTING_IDS.forEach(function(id){ $(id).addEventListener('input',function(){syncUI();saveSettings();});
+  $(id).addEventListener('change',function(){syncUI();saveSettings();}); });
+$('flipH').addEventListener('click',function(){flipH=!flipH;this.setAttribute('aria-pressed',flipH);saveSettings();});
+$('flipV').addEventListener('click',function(){flipV=!flipV;this.setAttribute('aria-pressed',flipV);saveSettings();});
+$('autoEnhance').addEventListener('click',function(){
+  var p=MF.autoEnhancePreset();
+  Object.keys(p).forEach(function(k){ $(k).value=p[k]; }); syncUI(); saveSettings();
+  if(selected()) $('processOne').click();
+});
+$('resetEnhance').addEventListener('click',function(){
+  $('brightness').value=100;$('contrast').value=100;$('saturation').value=100;
+  $('sharpness').value=0;$('denoise').value=0; syncUI(); saveSettings();
+});
+$('exportSettings').addEventListener('click',function(){
+  var blob=new Blob([JSON.stringify(collectSettings(),null,2)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='mediaforge-settings.json'; a.click();
+});
+$('importSettingsBtn').addEventListener('click',function(){$('importSettings').click();});
+$('importSettings').addEventListener('change',function(){
+  var f=this.files[0]; if(!f) return;
+  f.text().then(function(t){ applySettings(JSON.parse(t)); saveSettings(); })
+   .catch(function(){ alert('That file is not a valid MediaForge settings JSON.'); });
+});
+
+/* ---------- video ---------- */
+var vidFile=null, vidRecorder=null, vidCancelled=false;
+var vid=$('vid');
+function codecSupport(){
+  var hasMR = typeof MediaRecorder!=='undefined';
+  var sup=function(m){ return hasMR && MediaRecorder.isTypeSupported(m); };
+  return {webm:!!MF.chooseVideoMime('webm',sup)&&sup(MF.chooseVideoMime('webm',sup)),
+          mp4: MF.MIME_CANDIDATES.mp4.some(sup), auto: MF.chooseVideoMime('auto',sup), hasMR:hasMR};
+}
+(function showCodecs(){
+  var c=codecSupport();
+  $('codecNote').textContent = !c.hasMR
+    ? 'MediaRecorder is not available in this browser, so video re-encoding is unavailable here. Poster extraction still works.'
+    : 'Detected in this browser: WebM recording '+(c.webm?'✓':'✗')+' · MP4 recording '+(c.mp4?'✓':'✗ (WebM will be used)')+' · Auto picks '+(c.auto||'nothing')+'.';
+  if(!c.hasMR) $('convertVid').disabled=true;
+})();
+function addVideoFiles(files){
+  var f=Array.prototype.slice.call(files).filter(MF.isVideoFile)[0];
+  if(!f){ $('vidMeta').textContent='That was not a video file this browser recognises.'; return; }
+  vidFile=f; vid.src=URL.createObjectURL(f);
+  vid.onloadedmetadata=function(){
+    $('vidMeta').textContent=f.name+' — '+vid.videoWidth+'×'+vid.videoHeight+' px · '+
+      MF.formatTime(vid.duration)+' ('+vid.duration.toFixed(1)+'s) · '+MF.formatBytes(f.size)+' · '+(f.type||'video')+
+      ' · suggested bitrate ≈ '+(MF.suggestedBitrateKbps(vid.videoWidth,vid.videoHeight,30)/1000).toFixed(1)+' Mbps';
+    $('trimStart').value='0'; $('trimEnd').value='';
+    $('vidStatus').textContent='Ready. Set a trim, or convert the whole clip.';
+  };
+  vid.onerror=function(){ $('vidMeta').textContent='This browser cannot play “'+f.name+'” (codec unsupported, e.g. some HEVC/MOV files). Try an MP4 (H.264) or WebM.'; };
+}
+wireDrop('vidDrop','vidInput',addVideoFiles);
+vid.addEventListener('timeupdate',function(){ $('vidTime').textContent=vid.currentTime.toFixed(1)+'s / '+MF.formatTime(vid.duration||0); });
+$('setStart').addEventListener('click',function(){$('trimStart').value=vid.currentTime.toFixed(2);});
+$('setEnd').addEventListener('click',function(){$('trimEnd').value=vid.currentTime.toFixed(2);});
+function readTrim(){
+  return MF.validateTrim(MF.parseTime($('trimStart').value)||0,
+    $('trimEnd').value.trim()===''?null:MF.parseTime($('trimEnd').value), vid.duration||0);
+}
+$('previewTrim').addEventListener('click',function(){
+  if(!vidFile) return; var t=readTrim();
+  if(!t.ok){ $('vidStatus').textContent=t.error; return; }
+  vid.currentTime=t.start; vid.play();
+  var iv=setInterval(function(){ if(vid.currentTime>=t.end||vid.paused){ vid.pause(); clearInterval(iv);} },120);
+});
+$('posterBtn').addEventListener('click',function(){
+  if(!vidFile||!vid.videoWidth){ $('vidStatus').textContent='Load a video first, then pause on the frame you want.'; return; }
+  var targetW=Number($('posterW').value)||vid.videoWidth;
+  var size=MF.computeResize(vid.videoWidth,vid.videoHeight,{mode:'px',width:targetW,lockAspect:true});
+  var c=document.createElement('canvas'); c.width=size.w; c.height=size.h;
+  c.getContext('2d').drawImage(vid,0,0,size.w,size.h);
+  var fmt=$('posterFormat').value;
+  c.toBlob(function(blob){
+    if(!blob){ $('vidStatus').textContent='Poster encoding failed for '+fmt+'.'; return; }
+    var url=URL.createObjectURL(blob), name=MF.outputFilename(vidFile.name,'poster-'+vid.currentTime.toFixed(1)+'s',fmt);
+    var li=document.createElement('li');
+    li.innerHTML='<img alt="" src="'+url+'"><span><strong>'+esc(name)+'</strong><br>'+size.w+'×'+size.h+' · '+MF.formatBytes(blob.size)+' · frame at '+vid.currentTime.toFixed(1)+'s</span>';
+    var a=document.createElement('a'); a.className='btn'; a.href=url; a.download=name; a.textContent='Download';
+    li.appendChild(a); $('posterResults').prepend(li);
+  },fmt,0.92);
+});
+$('cancelVid').addEventListener('click',function(){
+  vidCancelled=true; vid.pause();
+  if(vidRecorder&&vidRecorder.state!=='inactive') vidRecorder.stop();
+});
+$('convertVid').addEventListener('click',function(){
+  if(!vidFile||!vid.videoWidth){ $('vidStatus').textContent='Load a video first.'; return; }
+  var t=readTrim(); if(!t.ok){ $('vidStatus').textContent=t.error; return; }
+  var mime=MF.chooseVideoMime($('vidFormat').value,function(m){return MediaRecorder.isTypeSupported(m);});
+  if(!mime){ $('vidStatus').textContent='No supported recording format in this browser.'; return; }
+  var outW=Number($('vidW').value)||vid.videoWidth;
+  var size=MF.computeResize(vid.videoWidth,vid.videoHeight,{mode:'px',width:outW,lockAspect:true});
+  // even dimensions help encoders
+  size.w-=size.w%2; size.h-=size.h%2;
+  var canvas=document.createElement('canvas'); canvas.width=size.w; canvas.height=size.h;
+  var ctx=canvas.getContext('2d');
+  var fps=Number($('vidFps').value)||30;
+  var stream=canvas.captureStream(fps);
+  // carry audio over when the browser exposes it
+  try{
+    var vs=vid.captureStream?vid.captureStream():(vid.mozCaptureStream?vid.mozCaptureStream():null);
+    if(vs) vs.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
+  }catch(e){}
+  var chunks=[]; vidCancelled=false;
+  vidRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Number($('vidBitrate').value)*1000});
+  vidRecorder.ondataavailable=function(e){ if(e.data.size) chunks.push(e.data); };
+  vidRecorder.onstop=function(){
+    $('convertVid').disabled=false; $('cancelVid').disabled=true; $('vidProgress').value=vidCancelled?0:100;
+    if(vidCancelled){ $('vidStatus').textContent='Conversion cancelled — nothing saved.'; return; }
+    var blob=new Blob(chunks,{type:mime.split(';')[0]});
+    var url=URL.createObjectURL(blob);
+    var name=MF.outputFilename(vidFile.name,'forge-'+size.w+'x'+size.h,mime);
+    var li=document.createElement('li');
+    li.innerHTML='<span><strong>'+esc(name)+'</strong><br>'+size.w+'×'+size.h+' · '+MF.formatBytes(blob.size)+' · '+t.length.toFixed(1)+'s · '+esc(mime)+'</span>';
+    var a=document.createElement('a'); a.className='btn'; a.href=url; a.download=name; a.textContent='Download';
+    li.appendChild(a); $('vidResults').prepend(li);
+    $('vidStatus').textContent='Done: '+name+' ('+MF.formatBytes(blob.size)+'). Original was '+MF.formatBytes(vidFile.size)+'.';
+  };
+  $('convertVid').disabled=true; $('cancelVid').disabled=false;
+  $('vidStatus').textContent='Converting in real time ('+t.length.toFixed(1)+'s) — keep this tab visible. Sound will play; lower your volume if needed.';
+  vid.pause(); vid.currentTime=t.start;
+  var started=false;
+  function draw(){
+    if(vidCancelled) return;
+    ctx.filter=MF.videoFilter($('vidEnhance').value);
+    ctx.drawImage(vid,0,0,size.w,size.h);
+    $('vidProgress').value=MF.progressPercent(vid.currentTime,t.start,t.end);
+    if(vid.currentTime>=t.end||vid.ended){ vid.pause(); if(vidRecorder.state!=='inactive') vidRecorder.stop(); return; }
+    requestAnimationFrame(draw);
+  }
+  vid.onseeked=function(){
+    if(started) return; started=true; vid.onseeked=null;
+    vidRecorder.start(250); vid.play(); requestAnimationFrame(draw);
+  };
+  // if already at start, seek may not fire
+  setTimeout(function(){ if(!started){ started=true; vidRecorder.start(250); vid.play(); requestAnimationFrame(draw);} },600);
+});
+
+/* ---------- init ---------- */
+applySettings(loadSettings());
+syncUI(); updateCompare();
+})();
+</script>
+</body>
+</html>
